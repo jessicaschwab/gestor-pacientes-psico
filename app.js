@@ -151,6 +151,28 @@ async function limpiarYReintentar() {
     document.getElementById('unauthorized-message').style.display = 'none';
     document.getElementById('google-btn-wrapper').style.display = 'block';
 }
+
+// Función para cargar los datos iniciales de la app
+async function cargarDatos() {
+    try {
+        // Cargar todos los pacientes y turnos
+        todosLosPacientes = await supabaseService.pacientes.getAll();
+        const turnosRaw = await supabaseService.turnos.getAll();
+        allAppointments = turnosRaw;
+
+        // Renderizar el calendario del mes actual
+        renderCalendar();
+        
+        // Seleccionar el día de hoy por defecto y mostrar sus turnos
+        selectedDate = new Date();
+        await renderAppointmentsForSelectedDate();
+        
+        console.log("Datos cargados correctamente.");
+    } catch (err) {
+        console.error("Error al cargar los datos de Supabase:", err);
+    }
+}
+
 // 3. Función global para iniciar sesión con Google
 async function iniciarSesionGoogle() {
     console.log("Iniciando login con Google...");
@@ -492,4 +514,141 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
 } else {
     init();
+}
+
+
+// Función para cargar todos los datos de la aplicación
+async function cargarDatos() {
+    try {
+        todosLosPacientes = await supabaseService.pacientes.getAll();
+        const turnosRaw = await supabaseService.turnos.getAll();
+        allAppointments = turnosRaw;
+
+        renderCalendar();
+        selectedDate = new Date();
+        await renderAppointmentsForSelectedDate();
+    } catch (err) {
+        console.error("Error al cargar datos:", err);
+    }
+}
+
+// Funciones para el Directorio de Pacientes
+function abrirDirectorioPacientes() {
+    const patientsListModal = document.getElementById('patients-list-modal');
+    if (patientsListModal) {
+        patientsListModal.classList.remove('hidden');
+        renderDirectoryRows(todosLosPacientes);
+    }
+}
+
+function renderDirectoryRows(pacientes) {
+    const container = document.getElementById('patients-directory-container');
+    if (!container) return;
+    container.innerHTML = '';
+    
+    if (!pacientes || pacientes.length === 0) {
+        container.innerHTML = '<p class="empty-state">No hay pacientes registrados.</p>';
+        return;
+    }
+
+    pacientes.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'patient-directory-row';
+        row.innerHTML = `
+            <div>
+                <strong>${p.nombre}</strong>
+                <p style="font-size: 0.85rem; color: var(--text-secondary);">Tel: ${p.telefono || 'No especificado'}</p>
+            </div>
+        `;
+        container.appendChild(row);
+    });
+}
+
+// Funciones de Calendario y Turnos
+function renderCalendar() {
+    if (!calendarDaysEl || !currentMonthEl) return;
+    
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    
+    const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    currentMonthEl.textContent = `${meses[month]} ${year}`;
+
+    calendarDaysEl.innerHTML = '';
+    
+    const primerDiaMes = new Date(year, month, 1).getDay();
+    const diasEnMes = new Date(year, month + 1, 0).getDate();
+    
+    // Ajuste para que la semana empiece en Lunes (0 = Lunes, 6 = Domingo)
+    let offset = primerDiaMes - 1;
+    if (offset === -1) offset = 6;
+
+    // Días vacíos del mes anterior
+    for (let i = 0; i < offset; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'day empty';
+        calendarDaysEl.appendChild(emptyCell);
+    }
+
+    // Días del mes actual
+    for (let dia = 1; dia <= diasEnMes; dia++) {
+        const dayCell = document.createElement('div');
+        dayCell.className = 'day';
+        
+        const fechaActualIterada = new Date(year, month, dia);
+        const hoy = new Date();
+        
+        if (fechaActualIterada.toDateString() === hoy.toDateString()) {
+            dayCell.classList.add('today');
+        }
+        
+        if (fechaActualIterada.toDateString() === selectedDate.toDateString()) {
+            dayCell.classList.add('selected');
+        }
+
+        dayCell.innerHTML = `<span class="day-number">${dia}</span>`;
+        
+        dayCell.addEventListener('click', async () => {
+            selectedDate = fechaActualIterada;
+            document.querySelectorAll('.day').forEach(d => d.classList.remove('selected'));
+            dayCell.classList.add('selected');
+            await renderAppointmentsForSelectedDate();
+        });
+
+        calendarDaysEl.appendChild(dayCell);
+    }
+}
+
+async function renderAppointmentsForSelectedDate() {
+    if (!appointmentsListEl || !selectedDateTextEl) return;
+
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    selectedDateTextEl.textContent = selectedDate.toLocaleDateString('es-ES', options);
+
+    const dateStr = selectedDate.toISOString().split('T')[0];
+    const turnos = await supabaseService.turnos.getByDate(dateStr);
+
+    appointmentsListEl.innerHTML = '';
+
+    if (!turnos || turnos.length === 0) {
+        appointmentsListEl.innerHTML = `
+            <div class="empty-state">
+                <p>No hay turnos para este día.</p>
+            </div>
+        `;
+        return;
+    }
+
+    turnos.forEach(t => {
+        const card = document.createElement('div');
+        card.className = 'appointment-card';
+        card.innerHTML = `
+            <div class="time-badge">${t.hora.substring(0,5)}</div>
+            <div class="patient-info">
+                <h4>${t.paciente.nombre}</h4>
+                <p>Tel: ${t.paciente.telefono || 'Sin teléfono'}</p>
+            </div>
+        `;
+        appointmentsListEl.appendChild(card);
+    });
 }
