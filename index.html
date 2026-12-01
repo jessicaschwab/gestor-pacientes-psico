@@ -68,63 +68,60 @@
 </head>
 <body>
 
-
-
     <!-- 🔒 PANTALLA DE LOGIN (Visible si NO hay sesión) -->
-  <div id="login-container">
-    <div class="login-card">
-        <div class="login-header">
-            <span class="logo-emoji">🧠</span>
-            <h2>PsicoApp</h2>
-            <p>Gestión profesional de pacientes y turnos.</p>
-        </div>
+    <div id="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <span class="logo-emoji">🧠</span>
+                <h2>PsicoApp</h2>
+                <p>Gestión profesional de pacientes y turnos.</p>
+            </div>
 
-        <!-- Cartel de Error (oculto por defecto) -->
-        <div id="unauthorized-message" class="unauthorized-card" style="display: none;">
-            <div class="unauthorized-icon">🚫</div>
-            <h4>Acceso Denegado</h4>
-            <p>El correo <strong id="denied-email"></strong> no está autorizado.</p>
-            <button id="retry-btn" onclick="limpiarYReintentar()" class="btn-retry">
-                Intentar con otra cuenta
-            </button>
-        </div>
+            <!-- Cartel de Error (oculto por defecto) -->
+            <div id="unauthorized-message" class="unauthorized-card" style="display: none;">
+                <div class="unauthorized-icon">🚫</div>
+                <h4>Acceso Denegado</h4>
+                <p>El correo <strong id="denied-email"></strong> no está autorizado.</p>
+                <button id="retry-btn" onclick="limpiarYReintentar()" class="btn-retry">
+                    Intentar con otra cuenta
+                </button>
+            </div>
 
-     <div id="google-btn-wrapper" class="google-btn-container">
-   <button id="btn-login-google" class="btn-google">
-    <svg width="20" height="20" viewBox="0 0 48 48">
-        <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24s8.955,20,20,20s20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"></path>
-        <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"></path>
-        <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"></path>
-        <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"></path>
-    </svg>
-    <span>Iniciar sesión con Google</span>
-</button>
-</div>
-        
+            <div id="google-btn-wrapper" class="google-btn-container">
+                <button id="btn-login-google" class="btn-google">
+                    <svg width="20" height="20" viewBox="0 0 48 48">
+                        <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24s8.955,20,20,20s20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"></path>
+                        <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"></path>
+                        <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"></path>
+                        <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"></path>
+                    </svg>
+                    <span>Iniciar sesión con Google</span>
+                </button>
+            </div>
+        </div>
     </div>
-</div>
 
     <!-- 🔓 PANEL PRINCIPAL (Visible solo tras iniciar sesión) -->
     <div id="app-container" class="app-container" style="display: none;">
         <!-- Header -->
         <header class="app-header">
-  <!-- Fila 1: Logo/App a la izquierda y Botón Pacientes a la derecha -->
-  <div class="header-top">
-    <div class="brand">
-      <span>🧠</span>
-      <h2>PsicoApp</h2>
-    </div>
-    <button id="open-patients-btn" class="nav-btn">👥 Pacientes</button>
-  </div>
+            <!-- Fila 1: Logo/App a la izquierda y Botón Pacientes a la derecha -->
+            <div class="header-top">
+                <div class="brand">
+                    <span>🧠</span>
+                    <h2>PsicoApp</h2>
+                </div>
+                <button id="open-patients-btn" class="nav-btn">👥 Pacientes</button>
+            </div>
 
-  <!-- Fila 2: Nombre del usuario a la izquierda y Cerrar Sesión a la derecha -->
-  <div class="header-bottom">
-    <span class="user-name" id="user-display-name">Jessica Schwab</span>
-    <button id="btn-logout" class="logout-btn">
-      Cerrar Sesión 🚪
-    </button>
-  </div>
-</header>
+            <!-- Fila 2: Nombre del usuario a la izquierda y Cerrar Sesión a la derecha -->
+            <div class="header-bottom">
+                <span class="user-name" id="user-display-name">Jessica Schwab</span>
+                <button id="btn-logout" class="logout-btn">
+                    Cerrar Sesión 🚪
+                </button>
+            </div>
+        </header>
 
         <!-- Main Content Grid -->
         <main class="main-layout">
@@ -133,9 +130,9 @@
                 <div class="panel-header">
                     <h2>Calendario de Turnos</h2>
                     <div class="calendar-controls">
-                        <button id="prev-month" class="icon-btn">&lt;</button>
+                        <button id="prev-month" class="icon-btn"><</button>
                         <h3 id="current-month">Octubre 2023</h3>
-                        <button id="next-month" class="icon-btn">&gt;</button>
+                        <button id="next-month" class="icon-btn">></button>
                     </div>
                 </div>
                 
@@ -152,9 +149,27 @@
                 <div class="panel-header">
                     <h2>Turnos del Día</h2>
                     <p id="selected-date-text" class="subtitle">Selecciona un día</p>
-                    <button id="print-day-btn" class="secondary-btn" style="width: 100%; margin-bottom: 1rem; justify-content: center; gap: 8px;">
+                    <button id="print-day-btn" class="secondary-btn" style="width: 100%; margin-bottom: 0.75rem; justify-content: center; gap: 8px;">
                         🖨️ Imprimir Listado del Día
                     </button>
+
+                    <!-- Barra de envío de agenda por correo (n8n) -->
+                    <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 1rem;">
+                        <input 
+                            type="date" 
+                            id="fecha-reporte-n8n" 
+                            style="flex: 1; padding: 0.55rem 0.75rem; border: 1px solid var(--border-color, #334155); border-radius: 8px; background: var(--bg-dark, #0f172a); color: var(--text-primary, #f8fafc); font-family: inherit; font-size: 0.85rem;"
+                        />
+                        <button 
+                            type="button"
+                            id="btn-enviar-agenda" 
+                            onclick="enviarAgendaPorCorreo()" 
+                            class="secondary-btn"
+                            style="border-color: var(--accent-primary, #6d28d9); color: var(--text-primary, #f8fafc); padding: 0.55rem 0.9rem; font-weight: 600; white-space: nowrap;"
+                        >
+                            📧 Enviar Mail
+                        </button>
+                    </div>
                 </div>
 
                 <div class="appointments-list" id="appointments-list">
@@ -181,7 +196,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h2>Nuevo Paciente</h2>
-                <button id="close-modal-btn" class="icon-btn">&times;</button>
+                <button id="close-modal-btn" class="icon-btn">×</button>
             </div>
             <form id="new-patient-form">
                 <div class="form-group">
@@ -216,7 +231,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h2>Agendar Turno</h2>
-                <button id="close-appt-modal-btn" class="icon-btn">&times;</button>
+                <button id="close-appt-modal-btn" class="icon-btn">×</button>
             </div>
             <form id="new-appointment-form">
                 <div class="form-group">
@@ -248,7 +263,7 @@
         <div class="modal-content" style="max-width: 600px;">
             <div class="modal-header">
                 <h2>Directorio de Pacientes</h2>
-                <button id="close-patients-list-btn" class="icon-btn">&times;</button>
+                <button id="close-patients-list-btn" class="icon-btn">×</button>
             </div>
             <div class="form-group">
                 <input type="text" id="search-patient-input" placeholder="🔍 Buscar paciente por nombre o teléfono...">
@@ -264,7 +279,7 @@
                     <h2 id="profile-name">Nombre del Paciente</h2>
                     <p id="profile-meta" style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;"></p>
                 </div>
-                <button id="close-profile-btn" class="icon-btn">&times;</button>
+                <button id="close-profile-btn" class="icon-btn">×</button>
             </div>
             <div style="margin-top: 1.5rem;">
                 <div id="quick-note-section" style="background: var(--bg-main); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; border: 1px dashed var(--accent-primary);">
