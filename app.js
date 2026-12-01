@@ -97,7 +97,7 @@ const profileHistoryContainer = document.getElementById('profile-history-contain
 
 // 🔒 CONTROL DE SEGURIDAD Y SESIÓN CON GOOGLE
 async function verificarSesion() {
-   const { data: { session } } = await supabaseClient.auth.getSession();
+    const { data: { session } } = await supabaseClient.auth.getSession();
     
     const loginContainer = document.getElementById('login-container');
     const appContainer = document.getElementById('app-container');
@@ -114,10 +114,8 @@ async function verificarSesion() {
 
         // 🛑 SI NO ESTÁ AUTORIZADO
         if (!emailsAutorizados.includes(userEmail)) {
-            // Cierra la sesión activa en el background
             await supabaseClient.auth.signOut();
 
-            // Muestra la tarjeta con el aviso y oculta el botón viejo trabado
             if (deniedEmailSpan) deniedEmailSpan.textContent = userEmail;
             if (unauthorizedCard) unauthorizedCard.style.display = 'block';
             if (googleBtnWrapper) googleBtnWrapper.style.display = 'none';
@@ -141,13 +139,13 @@ async function verificarSesion() {
         if (appContainer) appContainer.style.display = 'none';
     }
 }
+
 // Función para destrabar el botón y probar de nuevo
 async function limpiarYReintentar() {
     await supabaseClient.auth.signOut();
     localStorage.clear();
     sessionStorage.clear();
     
-    // Oculta la alerta y vuelve a mostrar el botón de Google
     document.getElementById('unauthorized-message').style.display = 'none';
     document.getElementById('google-btn-wrapper').style.display = 'block';
 }
@@ -155,15 +153,12 @@ async function limpiarYReintentar() {
 // Función para cargar los datos iniciales de la app
 async function cargarDatos() {
     try {
-        // Cargar todos los pacientes y turnos
         todosLosPacientes = await supabaseService.pacientes.getAll();
         const turnosRaw = await supabaseService.turnos.getAll();
         allAppointments = turnosRaw;
 
-        // Renderizar el calendario del mes actual
         renderCalendar();
         
-        // Seleccionar el día de hoy por defecto y mostrar sus turnos
         selectedDate = new Date();
         await renderAppointmentsForSelectedDate();
         
@@ -173,7 +168,7 @@ async function cargarDatos() {
     }
 }
 
-// 3. Función global para iniciar sesión con Google
+// Función global para iniciar sesión con Google
 async function iniciarSesionGoogle() {
     console.log("Iniciando login con Google...");
     try {
@@ -193,18 +188,15 @@ async function iniciarSesionGoogle() {
     }
 }
 
-// Hacemos que la función sea accesible globalmente para el onclick del HTML
 window.iniciarSesionGoogle = iniciarSesionGoogle;
 
-// 4. Función de inicialización principal
+// Función de inicialización principal
 async function init() {
-    // Vinculación por evento click para Google Login
     const btnLoginGoogle = document.getElementById('btn-login-google');
     if (btnLoginGoogle) {
         btnLoginGoogle.onclick = iniciarSesionGoogle;
     }
 
-    // Evento Cerrar Sesión
     const btnLogout = document.getElementById('btn-logout') || document.getElementById('logout-btn');
     if (btnLogout) {
         btnLogout.addEventListener('click', async () => {
@@ -507,29 +499,13 @@ async function init() {
 
     // Evaluar estado de login de entrada
     await verificarSesion();
-} // 👈 AQUÍ CIERRA INIT CORRECTAMENTE AL FINAL DE TODO
+}
 
-// 5. Arrancar la app cuando el DOM esté listo
+// Arrancar la app cuando el DOM esté listo
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
 } else {
     init();
-}
-
-
-// Función para cargar todos los datos de la aplicación
-async function cargarDatos() {
-    try {
-        todosLosPacientes = await supabaseService.pacientes.getAll();
-        const turnosRaw = await supabaseService.turnos.getAll();
-        allAppointments = turnosRaw;
-
-        renderCalendar();
-        selectedDate = new Date();
-        await renderAppointmentsForSelectedDate();
-    } catch (err) {
-        console.error("Error al cargar datos:", err);
-    }
 }
 
 // Funciones para el Directorio de Pacientes
@@ -579,18 +555,15 @@ function renderCalendar() {
     const primerDiaMes = new Date(year, month, 1).getDay();
     const diasEnMes = new Date(year, month + 1, 0).getDate();
     
-    // Ajuste para que la semana empiece en Lunes (0 = Lunes, 6 = Domingo)
     let offset = primerDiaMes - 1;
     if (offset === -1) offset = 6;
 
-    // Días vacíos del mes anterior
     for (let i = 0; i < offset; i++) {
         const emptyCell = document.createElement('div');
         emptyCell.className = 'day empty';
         calendarDaysEl.appendChild(emptyCell);
     }
 
-    // Días del mes actual
     for (let dia = 1; dia <= diasEnMes; dia++) {
         const dayCell = document.createElement('div');
         dayCell.className = 'day';
@@ -626,6 +599,13 @@ async function renderAppointmentsForSelectedDate() {
     selectedDateTextEl.textContent = selectedDate.toLocaleDateString('es-ES', options);
 
     const dateStr = selectedDate.toISOString().split('T')[0];
+
+    // Sincroniza automáticamente el input de fecha del envío por n8n con el día seleccionado
+    const inputFechaN8n = document.getElementById('fecha-reporte-n8n');
+    if (inputFechaN8n) {
+        inputFechaN8n.value = dateStr;
+    }
+
     const turnos = await supabaseService.turnos.getByDate(dateStr);
 
     appointmentsListEl.innerHTML = '';
@@ -652,3 +632,42 @@ async function renderAppointmentsForSelectedDate() {
         appointmentsListEl.appendChild(card);
     });
 }
+
+// 📧 AUTOMATIZACIÓN N8N: ENVIAR AGENDA DEL DÍA POR CORREO
+async function enviarAgendaPorCorreo() {
+    const inputFecha = document.getElementById('fecha-reporte-n8n');
+    const fecha = inputFecha ? inputFecha.value : '';
+    const btn = document.getElementById('btn-enviar-agenda');
+
+    if (!fecha) {
+        alert('Por favor, selecciona una fecha.');
+        return;
+    }
+
+    const textoOriginal = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Enviando...';
+
+    try {
+        // Usa /webhook/enviar-agenda si el flujo está Activo en n8n, o /webhook-test/enviar-agenda si estás probando
+        const res = await fetch('http://localhost:5678/webhook/enviar-agenda', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fecha })
+        });
+
+        if (res.ok) {
+            alert(`✅ Resumen de turnos del ${fecha} enviado a tu correo.`);
+        } else {
+            alert('⚠️ No se pudo conectar con n8n. Verifica que el flujo esté activo.');
+        }
+    } catch (error) {
+        console.error('Error webhook n8n:', error);
+        alert('❌ Error de conexión con n8n local (puerto 5678).');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = textoOriginal;
+    }
+}
+
+window.enviarAgendaPorCorreo = enviarAgendaPorCorreo;
